@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Phiếu Thanh Toán SEO - Form Tạo Phiếu v3</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --success: #10b981;
+    --danger:  #ef4444;
+    --warn:    #f59e0b;
+    --purple:  #8b5cf6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+                 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+    background: var(--bg); color: var(--text);
+    margin: 0; padding: 24px;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  h1 {
+    font-size: 22px; margin: 0 0 8px 0;
+    display:flex; align-items:center; gap:10px;
+  }
+  .subtitle { color: var(--muted); margin: 0 0 18px 0; font-size: 13px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .card h2 {
+    font-size: 15px; margin:0 0 14px 0; color: var(--primary-dark);
+    display:flex; align-items:center; gap:8px;
+    padding-bottom:10px; border-bottom: 1px solid var(--border);
+  }
+  .card.highlight {
+    border: 2px solid var(--purple);
+    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+  }
+  .card.highlight h2 { color: var(--purple); border-bottom-color: #ddd6fe; }
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: var(--text); margin-bottom: 5px;
+  }
+  .field .hint { font-size: 11px; color: var(--muted); font-weight: 400; margin-left:4px;}
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 9px 11px;
+    border: 1px solid var(--border); border-radius: 7px;
+    font-size: 13px; font-family: inherit;
+    transition: border .15s, box-shadow .15s;
+    background:#fff;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+  }
+  .field textarea { resize: vertical; min-height: 90px; font-family: ui-monospace,Menlo,Consolas,monospace; font-size:12.5px;}
+  .two-col { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .btn {
+    padding: 11px 22px; border: 0; border-radius: 8px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    background: var(--primary); color: #fff;
+    transition: background .15s, transform .05s;
+  }
+  .btn:hover  { background: var(--primary-dark); }
+  .btn:active { transform: translateY(1px); }
+  .btn.secondary { background:#fff; color:var(--primary); border:1px solid var(--primary); }
+  .btn.secondary:hover { background:#eef2ff; }
+  .btn.success { background: var(--success); }
+  .btn.warn    { background: var(--warn); }
+  .btn.purple  { background: var(--purple); }
+  .btn.purple:hover { background: #7c3aed; }
+
+  .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin: 18px 0 12px; }
+  .mini-toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 10px; }
+
+  .output-area {
+    background: #0f172a; color: #e2e8f0;
+    border-radius: 12px; padding: 22px;
+    font-family: ui-monospace,Menlo,Consolas,monospace;
+    font-size: 13px; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-word;
+    min-height: 200px;
+    overflow-x: auto;
+  }
+  .stats {
+    display:flex; gap:12px; flex-wrap:wrap; margin-top:10px;
+    font-size: 13px;
+  }
+  .stat {
+    background:#fff; border:1px solid var(--border);
+    padding: 8px 14px; border-radius: 8px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .stat strong { color: var(--primary-dark); font-size:15px; }
+  .stat.warn-stat strong { color: var(--danger); }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--success); color: #fff;
+    padding: 12px 18px; border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.18);
+    font-size: 14px; font-weight: 600;
+    opacity:0; transform: translateY(20px); pointer-events:none;
+    transition: opacity .2s, transform .2s;
+    z-index: 999;
+  }
+  .toast.show { opacity:1; transform: translateY(0); }
+
+  .badge {
+    display:inline-block; padding:2px 8px; border-radius:999px;
+    background:#dbeafe; color:#1e40af; font-size:11px; font-weight:600;
+  }
+  .badge.purple { background:#ede9fe; color:#5b21b6; }
+
+  .preview-table {
+    max-height: 280px; overflow:auto; border:1px solid var(--border);
+    border-radius:8px; margin-top:8px; font-size:11.5px;
+    display:none;
+  }
+  .preview-table.show { display:block; }
+  .preview-table table { width:100%; border-collapse: collapse; font-family: ui-monospace,Menlo,Consolas,monospace;}
+  .preview-table th, .preview-table td {
+    padding:5px 8px; border-bottom:1px solid var(--border);
+    text-align:left; white-space:nowrap;
+  }
+  .preview-table th { background:#f9fafb; position:sticky; top:0; font-weight:600; }
+  .preview-table tr:nth-child(even) td { background:#fafbfc; }
+
+  .alert {
+    padding:10px 14px; border-radius:8px; font-size:13px;
+    margin: 10px 0; display:none;
+  }
+  .alert.show { display:block; }
+  .alert.error   { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+  .alert.success { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>💳 Form tạo phiếu thanh toán SEO Textlink</h1>
+  <p class="subtitle">Paste dữ liệu trực tiếp từ Google Sheet → Render → Xuất phiếu để gửi nhóm.</p>
+
+  <!-- ====== KHU VỰC PASTE DỮ LIỆU SHEET (HIGHLIGHT) ====== -->
+  <div class="card highlight">
+    <h2>📥 Paste dữ liệu từ Google Sheet
+      <span class="badge purple" id="rowsBadge">0 dòng</span>
+    </h2>
+    <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">
+      Trong Google Sheet: <b>chọn vùng dữ liệu (không cần header) → Ctrl+C</b> → paste vào ô bên dưới → bấm
+      <b>🎨 Render</b>. Cấu trúc 9 cột: <code>Nhân viên | Site đi text | Anchor | Url target | Số tiền ($) | Ngày gắn và hết hạn | Text mới/gia hạn | Tỉ lệ % | Top gần nhất</code>
+    </p>
+    <div class="field">
+      <textarea id="sheetData" rows="8" placeholder="Paste dữ liệu Google Sheet 9 cột vào đây..."></textarea>
+    </div>
+    <div class="mini-toolbar">
+      <button class="btn purple"     onclick="renderFromSheet()">🎨 Render</button>
+      <button class="btn secondary"  onclick="loadSample()">📦 Tải dữ liệu mẫu (9 cột)</button>
+      <button class="btn secondary"  onclick="togglePreview()">👁️ Xem bảng parse</button>
+      <button class="btn secondary"  onclick="document.getElementById('sheetData').value='';showAlert('','');document.getElementById('rowsBadge').textContent='0 dòng';document.getElementById('previewTable').classList.remove('show');" style="color:#dc2626;border-color:#dc2626">🗑️ Xoá</button>
+    </div>
+    <div class="alert error"   id="alertError"></div>
+    <div class="alert success" id="alertSuccess"></div>
+    <div class="preview-table" id="previewTable"></div>
+  </div>
+
+  <div class="grid" style="margin-top:20px">
+    <!-- ====== CỘT TRÁI: THÔNG TIN PHIẾU ====== -->
+    <div>
+      <div class="card">
+        <h2>📌 Thông tin đơn</h2>
+        <div class="two-col">
+          <div class="field">
+            <label>单号 Số đơn <span class="hint">VD: 09</span></label>
+            <input id="orderNo" value="09" />
+          </div>
+          <div class="field">
+            <label>日期 Ngày tháng</label>
+            <input id="orderDate" value="18/6/2026" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Thanh toán <span class="hint">tên team/nội dung</span></label>
+          <input id="paymentName" value="SEO Key Ngoài - TEAM 4" />
+        </div>
+        <div class="field">
+          <label>申请人 Tên nhân viên</label>
+          <input id="applicant" value="team seo 4" />
+        </div>
+        <div class="field">
+          <label>代理ID ID đại lý <span class="hint">tự sinh khi Render, hoặc nhập tay</span></label>
+          <input id="agentIds" value="Vom, Shang, Ryan, Roy, Panda, Liam, Iris, Hint, Felix, Baobao" />
+        </div>
+        <div class="field">
+          <label>广告类型 Hình thức QC</label>
+          <input id="adType" value="thanh toán textlink mới và gia hạn text cho site" />
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <h2>🌐 Danh sách site target
+          <span class="badge" id="sitesBadge">0 site</span>
+        </h2>
+        <div class="field">
+          <label>Mỗi URL trên một dòng <span class="hint">tự sinh khi Render, hoặc nhập tay</span></label>
+          <textarea id="targetSites" rows="10"></textarea>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <h2>🔗 Link nhóm & chi tiêu</h2>
+        <div class="field">
+          <label>广告地址 link nhóm thanh toán (Signal)</label>
+          <input id="signalLink" value="https://signal.group/#CjQKICUVT5NqM2UAAf4_0so98mJd-KoXHLuUbJVU87GsiphSEhASQe-4i7LE2fMIWU2_K4MB" />
+        </div>
+        <div class="field">
+          <label>广告地址 link chi tiêu <span class="hint">có thể bỏ trống</span></label>
+          <input id="spendLink" value="" />
+        </div>
+        <div class="field">
+          <label>Thông tin TOP trên WEB <span class="hint">có thể bỏ trống</span></label>
+          <input id="topInfo" value="" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CỘT PHẢI: THANH TOÁN & CHI TIẾT ====== -->
+    <div>
+      <div class="card">
+        <h2>💰 Thông tin thanh toán</h2>
+        <div class="field">
+          <label>卡号 Mã ví (TRC20)</label>
+          <input id="wallet" value="TFC4mVYGoY5VjNW5csvCNfz1UsE9vSzxhy" />
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Tỉ giá (VND/USD)</label>
+            <input id="exchangeRate" value="26,512" />
+          </div>
+          <div class="field">
+            <label>金额 Số tiền <span class="hint">tự tính</span></label>
+            <input id="amount" value="0$" readonly style="background:#f3f4f6"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>付款内容 Nội dung CK <span class="hint">VD: #au88</span></label>
+          <input id="ckContent" value="#au88" />
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <h2>📝 Đề xuất thanh toán chi tiết
+          <span class="badge" id="detailBadge">0 NV</span>
+        </h2>
+        <div class="field">
+          <label>Nội dung chi tiết
+            <span class="hint">(tự sinh khi Render, hoặc paste/sửa tay)</span>
+          </label>
+          <textarea id="paymentDetail" rows="14" placeholder="Sau khi bấm Render, nội dung chi tiết sẽ xuất hiện ở đây..."></textarea>
+        </div>
+        <div class="stats">
+          <div class="stat">Tổng tính: <strong id="calcTotal">0$</strong></div>
+          <div class="stat">Số NV: <strong id="empCount">0</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== NÚT THAO TÁC ====== -->
+  <div class="toolbar">
+    <button class="btn"           onclick="generateInvoice()">🚀 Xuất phiếu</button>
+    <button class="btn success"   onclick="copyOutput()">📋 Copy phiếu</button>
+    <button class="btn warn"      onclick="recalc()">🔄 Tính lại tổng</button>
+    <button class="btn secondary" onclick="downloadTxt()">💾 Tải .txt</button>
+    <button class="btn secondary" onclick="resetForm()" style="margin-left:auto;color:#dc2626;border-color:#dc2626">🗑️ Xoá toàn bộ</button>
+  </div>
+
+  <!-- ====== KHU VỰC OUTPUT ====== -->
+  <div class="output-area" id="output">Bấm "🚀 Xuất phiếu" để tạo nội dung phiếu thanh toán.</div>
+
+</div>
+
+<div class="toast" id="toast">Đã copy!</div>
+
+<script>
+/* =========================================================
+   1.  PARSE DỮ LIỆU TỪ GOOGLE SHEET (TSV) - Hỗ trợ 9 cột mới
+   ========================================================= */
+function parseSheetTSV(raw) {
+  const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+  if (!lines.length) return [];
+
+  // Bỏ header nếu hàng 1 chứa từ khoá header
+  const headerRe = /(Nh[âa]n vi[êe]n|Site|Anchor|Url|Số tiền|Ngày|Trạng thái|mới|gia hạn|Tỷ lệ|Top)/i;
+  if (headerRe.test(lines[0])) lines.shift();
+
+  return lines.map((line, idx) => {
+    // Tab → cột. Nếu user lỡ paste có nhiều space thay vì tab, fallback split bằng 2+ space
+    let cols = line.includes('\t') ? line.split('\t') : line.split(/ {2,}/);
+    // Trim từng ô
+    cols = cols.map(c => (c || '').trim());
+
+    return {
+      _row:     idx + 1,
+      employee: cols[0] || '',
+      site:     cols[1] || '',
+      anchor:   cols[2] || '',
+      url:      cols[3] || '',
+      amount:   parseAmount(cols[4]),
+      period:   cols[5] || '',
+      status:   cols[6] || 'text mới', // text mới / gia hạn
+      percent:  cols[7] || '',
+      top:      cols[8] || ''         // Top gần nhất
+    };
+  }).filter(r => r.employee && r.amount > 0);
+}
+
+function parseAmount(s) {
+  if (!s) return 0;
+  // bỏ ký tự $, dấu phẩy, khoảng trắng
+  const cleaned = String(s).replace(/[$,\s]/g, '').replace(',', '.');
+  const n = parseFloat(cleaned);
+  return isNaN(n) ? 0 : n;
+}
+
+function formatPercent(v) {
+  if (v === null || v === undefined || v === '') return '0%';
+  if (typeof v === 'string') {
+    const cleaned = v.replace('%','').replace(',','.').trim();
+    if (cleaned === '') return '0%';
+    const n = parseFloat(cleaned);
+    if (isNaN(n)) return v.trim();
+    return formatPctNum(n);
+  }
+  return formatPctNum(Number(v));
+}
+function formatPctNum(n) {
+  if (n > 0 && n < 1) n *= 100;       // 0.453 -> 45.3
+  const r = Math.round(n * 100) / 100;
+  return r + '%';
+}
+
+function normalizeName(s) {
+  s = (s || '').trim();
+  if (!s) return '(Chưa rõ)';
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+}
+
+/* =========================================================
+   2.  RENDER: từ dữ liệu Sheet → text phiếu chi tiết
+   ========================================================= */
+function renderFromSheet() {
+  const raw = document.getElementById('sheetData').value;
+  if (!raw.trim()) {
+    showAlert('Bạn chưa paste dữ liệu nào!', 'error');
+    return;
+  }
+
+  let data;
+  try {
+    data = parseSheetTSV(raw);
+  } catch (e) {
+    showAlert('Lỗi parse dữ liệu: ' + e.message, 'error');
+    return;
+  }
+  if (!data.length) {
+    showAlert('Không tìm thấy dòng dữ liệu hợp lệ. Kiểm tra lại format (cần phân cách Tab).', 'error');
+    return;
+  }
+
+  // === Nhóm theo nhân viên (giữ thứ tự xuất hiện đầu tiên) ===
+  const order = [];
+  const groups = {};
+  data.forEach(r => {
+    const key = normalizeName(r.employee);
+    if (!groups[key]) { groups[key] = []; order.push(key); }
+    groups[key].push(r);
+  });
+
+  // === Build text chi tiết ===
+  const SEP = '———————————————';
+  let grand = 0;
+  const blocks = [];
+  order.forEach(emp => {
+    const rows = groups[emp];
+    let total = 0;
+    const lines = [SEP, `Nhân viên: ${emp}`, SEP];
+    rows.forEach(r => {
+      total += r.amount;
+      lines.push(`Ngày ${r.period}`);
+      lines.push(`Site: ${r.site} ${formatMoney(r.amount)}$  - ${r.status}`);
+      lines.push(`Anchor: ${r.anchor}  - Tỷ lệ anchor ${formatPercent(r.percent)}`);
+      if (r.top && r.top.trim() !== '') {
+        lines.push(`Top gần nhất: ${r.top}`);
+      }
+      lines.push(`Link: ${r.url}`);
+      lines.push('');
+    });
+    lines.push(`Tổng cộng: ${formatMoney(total)}$`);
+    lines.push('');
+    blocks.push(lines.join('\n'));
+    grand += total;
+  });
+
+  // === Đổ vào form ===
+  document.getElementById('paymentDetail').value = blocks.join('\n');
+  document.getElementById('amount').value        = formatMoney(grand) + '$';
+  document.getElementById('calcTotal').textContent = formatMoney(grand) + '$';
+  document.getElementById('empCount').textContent  = order.length;
+  document.getElementById('detailBadge').textContent = order.length + ' NV';
+
+  // === Tự sinh ID đại lý ===
+  document.getElementById('agentIds').value = order.join(', ');
+
+  // === Tự sinh danh sách site target (URL duy nhất, giữ thứ tự) ===
+  const seen = new Set();
+  const sites = [];
+  data.forEach(r => {
+    const u = (r.url || '').trim().replace(/\s+$/, '');
+    if (u && !seen.has(u)) { seen.add(u); sites.push(u); }
+  });
+  document.getElementById('targetSites').value = sites.join('\n');
+  document.getElementById('sitesBadge').textContent = sites.length + ' site';
+
+  // === Badge và preview ===
+  document.getElementById('rowsBadge').textContent = data.length + ' dòng';
+  buildPreviewTable(data);
+
+  showAlert(`✅ Đã render thành công: ${data.length} dòng → ${order.length} nhân viên → ${sites.length} site → Tổng ${formatMoney(grand)}$`, 'success');
+}
+
+function formatMoney(n) {
+  return Number.isInteger(n) ? n.toString() : n.toFixed(2).replace(/\.?0+$/,'');
+}
+
+/* =========================================================
+   3.  PREVIEW BẢNG PARSE (Hỗ trợ 9 cột)
+   ========================================================= */
+function buildPreviewTable(data) {
+  const cont = document.getElementById('previewTable');
+  let html = '<table><thead><tr>';
+  ['#','Nhân viên','Site','Anchor','URL target','$','Ngày','Trạng thái','%','Top'].forEach(h => html += `<th>${escapeHtml(h)}</th>`);
+  html += '</tr></thead><tbody>';
+  data.forEach((r,i) => {
+    html += `<tr>
+      <td>${i+1}</td>
+      <td>${escapeHtml(normalizeName(r.employee))}</td>
+      <td>${escapeHtml(r.site)}</td>
+      <td>${escapeHtml(r.anchor)}</td>
+      <td>${escapeHtml(r.url)}</td>
+      <td>${formatMoney(r.amount)}</td>
+      <td>${escapeHtml(r.period)}</td>
+      <td>${escapeHtml(r.status)}</td>
+      <td>${escapeHtml(formatPercent(r.percent))}</td>
+      <td>${escapeHtml(r.top)}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  cont.innerHTML = html;
+}
+function togglePreview() {
+  document.getElementById('previewTable').classList.toggle('show');
+}
+function escapeHtml(s) {
+  return String(s||'').replace(/[&<>"']/g, c => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+  ));
+}
+function showAlert(msg, type) {
+  document.getElementById('alertError').classList.remove('show');
+  document.getElementById('alertSuccess').classList.remove('show');
+  if (!msg) return;
+  const el = document.getElementById(type === 'error' ? 'alertError' : 'alertSuccess');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+/* =========================================================
+   4.  TÍNH TỔNG TỪ TEXT CHI TIẾT (khi user sửa tay)
+   ========================================================= */
+function parseTotal(text) {
+  const re = /T[ổo]ng c[ộo]ng\s*:\s*([\d.,]+)\s*\$/gi;
+  let m, sum = 0;
+  while ((m = re.exec(text)) !== null) {
+    const n = parseFloat(m[1].replace(/,/g,''));
+    if (!isNaN(n)) sum += n;
+  }
+  return sum;
+}
+function countEmployees(text) {
+  return (text.match(/Nh[âa]n vi[êe]n\s*:/gi) || []).length;
+}
+function recalc() {
+  const text  = document.getElementById('paymentDetail').value;
+  const total = parseTotal(text);
+  const nv    = countEmployees(text);
+  document.getElementById('calcTotal').textContent  = formatMoney(total) + '$';
+  document.getElementById('amount').value           = formatMoney(total) + '$';
+  document.getElementById('empCount').textContent   = nv;
+  document.getElementById('detailBadge').textContent = nv + ' NV';
+}
+
+/* =========================================================
+   5.  XUẤT PHIẾU
+   ========================================================= */
+function val(id) { return document.getElementById(id).value.trim(); }
+
+function generateInvoice() {
+  recalc();
+
+  const sites = val('targetSites').split('\n')
+    .map(s => s.trim()).filter(Boolean).join('\n');
+
+  const lines = [];
+  lines.push(`单号 Số đơn: ${val('orderNo')}`);
+  lines.push(`Thanh toán: ${val('paymentName')}`);
+  lines.push(`日期 Ngày tháng : ${val('orderDate')}`);
+  lines.push(`申请人 Tên nhân viên: ${val('applicant')}`);
+  lines.push(`代理ID ID đại lý: ${val('agentIds')}`);
+  lines.push(`广告类型 Hình thức QC: ${val('adType')}`);
+  if (sites) lines.push(sites);
+  lines.push(`告地址 link nhóm thanh toán : ${val('signalLink')}`);
+  lines.push(`广告地址 link chi tiêu :${val('spendLink') ? ' ' + val('spendLink') : ''}`);
+  lines.push(`Thông tin TOP trên WEB:${val('topInfo') ? ' ' + val('topInfo') : ''}`);
+  lines.push(`付款信息 Thông tin thanh toán`);
+  lines.push(`卡号 Mã ví: ${val('wallet')} (TRC20)`);
+  lines.push(`Tỉ giá : ${val('exchangeRate')}`);
+  lines.push(`金额 Số tiền: ${val('amount')}`);
+  lines.push(`付款内容 nội dung ck: ${val('ckContent')}`);
+  lines.push(`Đề xuất thanh toán chi tiết:`);
+  lines.push(val('paymentDetail'));
+
+  document.getElementById('output').textContent = lines.join('\n');
+  showToast('Đã xuất phiếu ✔️');
+}
+
+/* =========================================================
+   6.  COPY / DOWNLOAD / RESET / SAMPLE
+   ========================================================= */
+function copyOutput() {
+  const text = document.getElementById('output').textContent;
+  if (!text || text.startsWith('Bấm')) { showToast('Bấm "Xuất phiếu" trước!', true); return; }
+  navigator.clipboard.writeText(text).then(()=> showToast('Đã copy vào clipboard 📋'));
+}
+function downloadTxt() {
+  const text = document.getElementById('output').textContent;
+  if (!text || text.startsWith('Bấm')) { showToast('Bấm "Xuất phiếu" trước!', true); return; }
+  const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `phieu_thanhtoan_${val('orderNo')}_${val('orderDate').replace(/\//g,'-')}.txt`;
+  a.click();
+  showToast('Đã tải file 💾');
+}
+function resetForm() {
+  if (!confirm('Xoá toàn bộ dữ liệu trong form?')) return;
+  document.querySelectorAll('input, textarea').forEach(el => {
+    if (el.id !== 'amount') el.value = '';
+  });
+  document.getElementById('output').textContent = 'Form đã được xoá.';
+  document.getElementById('rowsBadge').textContent = '0 dòng';
+  document.getElementById('sitesBadge').textContent = '0 site';
+  document.getElementById('detailBadge').textContent = '0 NV';
+  document.getElementById('previewTable').classList.remove('show');
+  showAlert('','');
+  recalc();
+}
+
+function loadSample() {
+  const sample = `Vom\txsmb.me\tnhà cái C168\thttps://c168api.com/\t70\t10/6-10/7\ttext mới\t7.7%\tTop 5
+Vom\txsmn.me\tsc88 com\thttps://sc88.fund/\t90\t11/6-11/7\tgia hạn\t0.3%\tTop 12
+Shang\tketqua.org\thttps://go99.ch/\thttps://go99.ch/\t50\t12/6-12/7\ttext mới\t10.8%\tTop 3
+Shang\tketqua.org\t28bet\thttps://28betxt.com/\t50\t9/6-9/7\tgia hạn\t32.6%\tTop 8
+Shang\tketqua.org\thttps://sc88vi.com/\thttps://sc88vi.com/\t50\t11/6-11/7\tgia hạn\t9.2%\tTop 1
+Shang\txsmn.me\tnhà cái sc88\thttps://sc88vi.com/\t90\t11/6-11/7\tgia hạn\t0.1%\tTop 22
+Shang\tketqua.org\tnhà cái mb88\thttps://mb88.best/\t50\t12/6-12/7\ttext mới\t0.2%\tTop 15
+Shang\txsmb.me/\tgo99\thttps://go99.ch/\t70\t12/6-12/7\tgia hạn\t7%\tTop 4
+Shang\txsmb.me/\thttps://ao88.best\thttps://ao88.best\t70\t12/6-12/7\tgia hạn\t42.2%\tTop 9
+Ryan\txsmb.me\tsc88\thttps://sc88.actor/\t70\t8/6-8/7\ttext mới\t36.5%\tTop 2
+Ryan\txsmb.me\tf168\thttps://f168.tours/\t70\t8/6-8/7\tgia hạn\t57.1%\tTop 7
+Ryan\tketqua.org\tsc88\thttps://sc88.actor/\t50\t8/6-8/7\tgia hạn\t36.5%\tTop 3
+Ryan\tketqua.org\tf168\thttps://f168.tours/\t50\t8/6-8/7\ttext mới\t57.1%\tTop 6
+Ryan\txoso360.com\tsc88\thttps://sc88.actor/\t100\t8/6-8/7\tgia hạn\t36.5%\tTop 4
+Ryan\txoso360.com\tf168\thttps://f168.tours/\t100\t8/6-8/7\tgia hạn\t57.1%\tTop 1`;
+  document.getElementById('sheetData').value = sample;
+  showToast('Đã tải dữ liệu mẫu, bấm 🎨 Render');
+}
+
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isError ? 'var(--danger)' : 'var(--success)';
+  t.classList.add('show');
+  clearTimeout(window._toastTm);
+  window._toastTm = setTimeout(()=> t.classList.remove('show'), 2000);
+}
+
+/* =========================================================
+   7.  EVENTS
+   ========================================================= */
+document.getElementById('paymentDetail').addEventListener('input', recalc);
+document.getElementById('targetSites').addEventListener('input', () => {
+  const n = document.getElementById('targetSites').value.split('\n').filter(s => s.trim()).length;
+  document.getElementById('sitesBadge').textContent = n + ' site';
+});
+recalc();
+</script>
+</body>
+</html>
